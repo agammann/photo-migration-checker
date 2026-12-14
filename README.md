@@ -2,6 +2,14 @@
 
 A free, open-source, local, read-only Google Takeout to Immich verification tool. Compare an extracted export against the assets and albums your Immich API key can read. Inspect the evidence and export an offline HTML or JSON report.
 
+## Try a fictional scan first
+
+With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.5/photo_migration_checker-0.1.5-py3-none-any.whl). It includes the interface. [Verify the download](docs/RELEASE.md#verify-the-download), then [install and launch the wheel](docs/RELEASE.md#install-the-wheel). Open the private link printed in your terminal. You can try this without a Takeout folder, Immich server or API key.
+
+1. At **Source**, under **Try the sample first**, select **Correct sample**. The app creates fictional media locally and opens **Scan** with a simulated destination.
+2. Select **Verify original bytes**. Review the transfer notice, check the consent box and select **Start read-only scan**. For this sample the bytes stay local.
+3. In **Results**, expect **8** content matches and **0 findings** needing attention. Select a row to inspect its evidence, or choose **Export HTML** or **Export JSON**. For a second run with intentional differences, choose **Sample with problems** at **Source**.
+
 This guide covers version **0.1.5**. The app keeps uncertainty visible, including the one edited-photo date that cannot be established reliably from the tested export. See [downloads](https://github.com/agammann/photo-migration-checker/releases), [installation details](docs/RELEASE.md), and [test evidence](docs/TESTING.md).
 
 The 0.1.4 verification baseline used real disposable Immich 3.3.3, controlled migration problems, and the Google Photos portion of Magnet's published 2020 forensic-training Takeout, independently migrated with immich-go 0.32.0. Both modes verified 62 content matches, 62 media-type agreements, eight motion-photo relationships, seven matching albums, 53 Takeout capture instants and eight separately labeled nominal container dates. One empty auxiliary JSON remains inventoried. The 195-row report retains one attention finding for the edited photo's source date. These results validate the tested sample and workflow; other export variants remain unvalidated. The release's final validation is recorded separately in the test evidence.
@@ -11,6 +19,8 @@ This checks the supplied export. It cannot prove Google exported everything. **K
 ## Quick start
 
 Requires Python 3.11 or newer. See [test evidence](docs/TESTING.md) for the exact operating systems, interpreter versions and checks exercised. Choose the wheel or the named source bundle from the release. Both contain the built interface, local Inter fonts, [third-party notices](pmc/web/THIRD-PARTY-NOTICES.txt), and [Inter font license](pmc/web/INTER-LICENSE.txt). A plain checkout and GitHub’s automatically generated source archives require the frontend build. Installing Python dependencies may require internet access. Runtime requires no Node, paid API or cloud account. There is no telemetry or background startup service.
+
+The commands below use the extracted source bundle. For a downloaded wheel, use the [wheel commands](docs/RELEASE.md#install-the-wheel) instead.
 
 Windows PowerShell, from the extracted project folder:
 
@@ -38,12 +48,7 @@ Use the virtual environment's Python for that command; activating the environmen
 
 The link authorizes this launch's API access. Keep it private and open the newly printed link after restarting. The browser removes its private ending from the address bar before making API requests and keeps the capability in this tab's session storage for reloads. If browser storage is blocked, the open tab still works; reopen the terminal link after a reload. This capability does not identify an operating-system user or protect against a compromised account, browser, or a process that can read its terminal, memory or browser storage. Protect the checkpoint directory with your account's filesystem permissions.
 
-## First sample scan
-
-1. At **Source**, select **Try the sample**. Choose the sample with seeded problems or the clean sample. The app explicitly creates small synthetic media in its local data directory; no personal files are used.
-2. The sample preselects its local destination and opens **Scan**. It is clearly labeled and does not contact an Immich server. Actual libraries go through the **Destination** connection screen.
-3. At **Scan**, choose **Original bytes** and accept the displayed transfer scope. The fixture adapter reads real local original bytes with the same streaming hashing interface.
-4. Inspect **Results**, filter findings, select a row to view the hashes, paths and explanation, then export HTML and JSON.
+## Sample results
 
 The clean sample has eight source occurrences and seven distinct originals. One duplicate appears in two albums. It should report eight content matches and zero attention findings. The problem sample includes omitted originals and an edit, changed bytes, a date difference, missing album membership, duplicate album names, malformed / ambiguous sidecars, timezone uncertainty, video, paired components, and unsupported files. Exact expectations are in `tests/fixtures/expected.json`.
 
