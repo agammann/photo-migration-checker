@@ -54,7 +54,11 @@ The link authorizes this launch's API access. Keep it private and open the newly
 
 ## Sample results
 
-The clean sample has eight source occurrences and seven distinct originals. One duplicate appears in two albums. It should report eight content matches and zero attention findings. The problem sample includes omitted originals and an edit, changed bytes, a date difference, missing album membership, duplicate album names, malformed / ambiguous sidecars, timezone uncertainty, video, paired components, and unsupported files. Exact expectations are in `tests/fixtures/expected.json`.
+With **Correct sample**, expect **8/8 source occurrences matched** and **0 findings** needing attention. There are seven distinct originals because one appears in two albums.
+
+![Correct sample results in server checksum mode](docs/screenshots/correct-desktop.png)
+
+The problem sample includes omitted originals and an edit, changed bytes, a date difference, missing album membership, duplicate album names, malformed / ambiguous sidecars, timezone uncertainty, video, paired components, and unsupported files. Exact expectations are in `tests/fixtures/expected.json`.
 
 ## Scan an actual library
 
