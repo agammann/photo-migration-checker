@@ -30,7 +30,9 @@ On macOS use `shasum -a 256 <artifact>`; on Linux use `sha256sum <artifact>`. Co
 
 ## Install the wheel
 
-Create a dedicated application directory outside the Takeout source tree. Place the wheel there and run these PowerShell commands from that directory:
+Create a dedicated application folder outside both your Takeout folder and any cloned source tree. Place the wheel there. **Open a terminal in that folder for installation and every launch.** Running `python -m pmc` from the repository root can load its local `pmc` package even with the virtual environment active. If the interface is missing, switch back to the application folder and launch again.
+
+On Windows, run these commands in PowerShell.
 
 ```powershell
 py -3 -m venv .venv

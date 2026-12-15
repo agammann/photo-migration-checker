@@ -4,7 +4,11 @@ A free, open-source, local, read-only Google Takeout to Immich verification tool
 
 ## Try a fictional scan first
 
-With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.5/photo_migration_checker-0.1.5-py3-none-any.whl). It includes the interface. [Verify the download](docs/RELEASE.md#verify-the-download), then [install and launch the wheel](docs/RELEASE.md#install-the-wheel). Open the private link printed in your terminal. You can try this without a Takeout folder, Immich server or API key.
+With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.5/photo_migration_checker-0.1.5-py3-none-any.whl). It includes the interface. You can try it without a Takeout folder, Immich server or API key.
+
+**Launch the wheel from outside any cloned source tree.** Use a separate folder for the wheel and its virtual environment. From the project root, Python can load the checkout’s `pmc` folder first, which may lack the built interface.
+
+[Verify the download](docs/RELEASE.md#verify-the-download), then [install and launch the wheel](docs/RELEASE.md#install-the-wheel) from that separate folder. Open the private link printed in your terminal.
 
 1. At **Source**, under **Try the sample first**, select **Correct sample**. The app creates fictional media locally and opens **Scan** with a simulated destination.
 2. Select **Verify original bytes**. Review the transfer notice, check the consent box and select **Start read-only scan**. For this sample the bytes stay local.
@@ -20,7 +24,7 @@ This checks the supplied export. It cannot prove Google exported everything. **K
 
 Requires Python 3.11 or newer. See [test evidence](docs/TESTING.md) for the exact operating systems, interpreter versions and checks exercised. Choose the wheel or the named source bundle from the release. Both contain the built interface, local Inter fonts, [third-party notices](pmc/web/THIRD-PARTY-NOTICES.txt), and [Inter font license](pmc/web/INTER-LICENSE.txt). A plain checkout and GitHub’s automatically generated source archives require the frontend build. Installing Python dependencies may require internet access. Runtime requires no Node, paid API or cloud account. There is no telemetry or background startup service.
 
-The commands below use the extracted source bundle. For a downloaded wheel, use the [wheel commands](docs/RELEASE.md#install-the-wheel) instead.
+The commands below use the extracted source bundle. For a downloaded wheel, run the [wheel commands](docs/RELEASE.md#install-the-wheel) outside the cloned source tree.
 
 Windows PowerShell, from the extracted project folder:
 
