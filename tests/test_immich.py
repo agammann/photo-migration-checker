@@ -241,3 +241,24 @@ def test_checksum_decoding_requires_documented_sha1_shape():
 def test_server_urls_disallow_credentials_and_non_http_inputs(value):
     with pytest.raises(ValueError):
         normalize_url(value)
+
+
+@pytest.mark.parametrize("version, supported", [((3, 3, 3), True), ((4, 0, 0), True),
+                                                ((4, 0, 1), False), ((5, 0, 0), False)])
+def test_server_version_is_checked_before_inventory(version, supported):
+    base = transport()
+    def handle(request):
+        if request.url.path.endswith("/server/version"):
+            return httpx.Response(200, json=dict(zip(("major", "minor", "patch"), version)))
+        return base.handle_request(request)
+    reader = adapter(httpx.MockTransport(handle))
+    try:
+        if supported:
+            assert reader.inventory()["version"] == ".".join(map(str, version))
+            assert reader.hash_original(A)["sha256"] == hashlib.sha256(b"photo").hexdigest()
+        else:
+            with pytest.raises(ImmichError, match="not supported"):
+                reader.inventory()
+            assert reader.requests == [("GET", "/server/version")]
+    finally:
+        reader.close()

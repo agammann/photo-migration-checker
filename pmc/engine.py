@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .compare import compare
-from .immich import Cancelled, Immich, ImmichError, signature
+from .immich import CHECKSUM_VERSION, Cancelled, Immich, ImmichError, signature
 from .media import MediaCancelled, MediaInspector
 from .source import SourceCancelled, scan_source
 
@@ -186,6 +186,10 @@ class Manager:
             manifest = scan_source(Path(job["source_path"]), event, progress)
             progress({"phase": "Reading destination inventory"})
             destination = adapter.inventory(event, progress)
+            if job["mode"] == "checksum" and destination.get("version") != CHECKSUM_VERSION:
+                job.update(status="failed", phase="Scan stopped",
+                           error="Stored-checksum verification needs Immich 3.3.3. Start a new scan with Verify original bytes instead.")
+                return
             self.store.manifest(job["id"], manifest, destination)
             verified, transferred, reused = {}, 0, 0
             if job["mode"] == "original":

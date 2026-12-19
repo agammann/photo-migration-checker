@@ -145,3 +145,35 @@ def test_cancel_resume_routes_real_worker(app_client):
     adapter.hash_original = original
     assert client.post(f'/api/scans/{job["id"]}/resume', json={"connection_id": demo["connection_id"]}).status_code == 200
     assert finish(client, job["id"])["report"]["summary"]["matched"] == 8
+
+
+def test_immich_4_preview_and_scan_require_original_bytes(app_client, tmp_path, monkeypatch):
+    from pmc import api
+    from pmc.sample import create_sample
+
+    class V4Destination(SampleDestination):
+        def inventory(self, *args, **kwargs):
+            return {**super().inventory(*args, **kwargs), "version": "4.0.0"}
+
+    _, client = app_client
+    fixture = create_sample(tmp_path / "synthetic", "correct")
+    destination = V4Destination(fixture)
+    monkeypatch.setattr(api, "Immich", lambda *_: destination)
+    source = client.post("/api/source", json={"path": str(fixture["source"])}).json()
+    connection = client.post("/api/connect", json={"url": "http://127.0.0.1:2283", "api_key": "test-key"}).json()
+    assert connection["version"] == "4.0.0" and connection["checksum_supported"] is False
+    selection = {"source_id": source["source_id"], "connection_id": connection["connection_id"]}
+    denied = client.post("/api/scans", json={**selection, "mode": "original", "download_consent": False})
+    assert denied.status_code == 409
+    job = client.post("/api/scans", json={**selection, "mode": "checksum"}).json()
+    for _ in range(100):
+        job = client.get(f'/api/scans/{job["id"]}').json()
+        if job["status"] != "running":
+            break
+        time.sleep(0.01)
+    assert job["status"] == "failed" and job["report"] is None
+    assert "Verify original bytes" in job["error"]
+    original = client.post("/api/scans", json={**selection, "mode": "original", "download_consent": True}).json()
+    report = finish(client, original["id"])["report"]
+    assert report["mode"] == "original" and report["immich_version"] == "4.0.0"
+    assert report["summary"]["matched"] == 8 and report["summary"]["attention"] == 0

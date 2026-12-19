@@ -23,9 +23,23 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+PINNED = {
+    "v3.3.3": (
+        "d2dac658fe1c67e8bbd08aa18200a32e5d45b9e4",
+        "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+        "docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d",
+    ),
+    "v4.0.0": (
+        "5442733f593aea9b5e826e476fc23ec2e21408da",
+        "ghcr.io/immich-app/postgres:19-vectorchord1.5.0",
+        "docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7",
+    ),
+}
 VERSION = "v3.3.3"
-COMMIT = "d2dac658fe1c67e8bbd08aa18200a32e5d45b9e4"
-COMPOSE_URL = f"https://raw.githubusercontent.com/immich-app/immich/{COMMIT}/docker/docker-compose.yml"
+
+
+def compose_url() -> str:
+    return f"https://raw.githubusercontent.com/immich-app/immich/{PINNED[VERSION][0]}/docker/docker-compose.yml"
 PORT = 22839
 
 
@@ -91,11 +105,12 @@ def prepare(work: Path) -> tuple[Path, str]:
                 "missing_album_membership": "Album Two", "duplicate_occurrences": 3,
                 "unsupported": "Photos from 2024/motion.aae"}
     dump(work / "expected.json", expected)
-    with urllib.request.urlopen(COMPOSE_URL, timeout=30) as response:
+    with urllib.request.urlopen(compose_url(), timeout=30) as response:
         original = response.read(1024 * 1024)
     (work / "docker-compose.official.yml").write_bytes(original)
     # Derived from the pinned official file: isolated named volumes, loopback
     # port, unique project, no container_name and no restart-at-boot behavior.
+    _, database_image, redis_image = PINNED[VERSION]
     compose = f"""services:
   server:
     image: ghcr.io/immich-app/immich-server:{VERSION}
@@ -115,7 +130,7 @@ def prepare(work: Path) -> tuple[Path, str]:
         condition: service_healthy
     restart: 'no'
   redis:
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: {redis_image}
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
@@ -123,7 +138,7 @@ def prepare(work: Path) -> tuple[Path, str]:
       retries: 20
     restart: 'no'
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: {database_image}
     environment:
       POSTGRES_PASSWORD: ${{DB_PASSWORD}}
       POSTGRES_USER: postgres
@@ -174,7 +189,7 @@ class LiveSuite:
         self.url = f"http://127.0.0.1:{PORT}"
         self.state_path = work / "state.private.json"
         self.state = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {
-            "url": self.url, "version": "3.3.3", "scenarios": {}, "project": owner["project"]}
+            "url": self.url, "version": VERSION[1:], "scenarios": {}, "project": owner["project"]}
         self.setup_requests = []
         self.client = httpx.Client(base_url=self.url + "/api", timeout=120, trust_env=False, follow_redirects=False)
         self.queue_client = None
@@ -203,8 +218,8 @@ class LiveSuite:
                 response = self.client.get("/server/version")
                 if response.status_code == 200:
                     version = response.json()
-                    if [version.get(k) for k in ("major", "minor", "patch")] != [3, 3, 3]:
-                        raise RuntimeError("Disposable server version differs from pinned v3.3.3.")
+                    if [version.get(k) for k in ("major", "minor", "patch")] != [int(part) for part in VERSION[1:].split(".")]:
+                        raise RuntimeError(f"Disposable server version differs from pinned {VERSION}.")
                     return
             except httpx.HTTPError:
                 pass
@@ -457,7 +472,7 @@ class LiveSuite:
             dump(self.work / (scenario + "-inventory-before.json"), before)
             before_hashes = {a["id"]: reader.hash_original(a["id"])["sha256"] for a in before["assets"]}
             reports = {}
-            for mode in ("checksum", "original"):
+            for mode in (("checksum", "original") if VERSION == "v3.3.3" else ("original",)):
                 adapter = reader if mode == "original" else Immich(self.url, current["checksum_key"])
                 try:
                     report = self.manager_scan(fixture["source"], adapter, mode, scenario + "-" + mode)
@@ -481,7 +496,7 @@ class LiveSuite:
                 raise AssertionError("Destination inventory changed while testing; inspect field-level drift evidence before attributing a cause.")
             assert before_hashes == after_hashes, "Destination original bytes changed while testing"
             assert before_source == snapshot(fixture["source"]), "Source bytes or mtimes changed while testing"
-            dump(Path(current["expected"]), {"immich_version": "3.3.3", **reports})
+            dump(Path(current["expected"]), {"immich_version": VERSION[1:], **reports})
             return {"status": "passed", "source_unchanged": True, "destination_originals_unchanged": True,
                     "destination_inventory_unchanged": True, "destination_assets": len(before["assets"]),
                     "checker_write_requests": 0, "checker_requests": reader.requests,
@@ -511,6 +526,10 @@ class LiveSuite:
                     data={"filename": path.name, "fileCreatedAt": _iso(CAPTURE_TIMESTAMP), "fileModifiedAt": _iso(CAPTURE_TIMESTAMP)})
             case["ids"].append(uploaded["id"])
             self.save()
+        if "album_id" not in case:
+            created = self.setup("POST", "/albums", json={"albumName": "Paged synthetic album", "assetIds": case["ids"]})
+            case["album_id"] = created["id"]
+            self.save()
         if "key" not in case:
             case["key"] = self.key(["asset.read", "album.read", "asset.download"], "Pagination read only")
             case["checksum_key"] = self.key(["asset.read", "album.read"], "No download permission")
@@ -521,7 +540,9 @@ class LiveSuite:
         try:
             inventory = self.settle(reader)
             assert len(inventory["assets"]) == 260 and len(set(a["id"] for a in inventory["assets"])) == 260
-            assert len([r for r in reader.requests if r == ("POST", "/search/metadata")]) >= 2
+            paged_album = next(a for a in inventory["albums"] if a["id"] == case["album_id"])
+            assert set(paged_album["asset_ids"]) == set(case["ids"])
+            assert len([r for r in reader.requests if r == ("POST", "/search/metadata")]) >= 4
             report = self.manager_scan(source, reader, "original", "pagination-original")
             assert report["summary"]["matched"] == 260 and report["summary"]["attention"] == 0
             assert before_source == snapshot(source)
@@ -550,7 +571,7 @@ class LiveSuite:
 
     def execute(self):
         self.wait()
-        evidence = {"status": "running", "immich_version": "3.3.3", "commit": COMMIT,
+        evidence = {"status": "running", "immich_version": VERSION[1:], "commit": PINNED[VERSION][0],
                     "test_kind": "Real disposable Immich controlled synthetic media", "scenarios": {}}
         try:
             for scenario in ("correct", "problems"):
@@ -574,7 +595,9 @@ class LiveSuite:
 
 
 def main() -> int:
+    global VERSION
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--immich-version", choices=tuple(PINNED), default="v3.3.3")
     parser.add_argument("--run", action="store_true", help="Start and seed a fresh disposable Immich, then test the checker")
     parser.add_argument("--prepare-only", action="store_true", help="Prepare fixtures and Compose without starting containers")
     parser.add_argument("--keep", action="store_true", help="Keep disposable containers after a run for local inspection")
@@ -582,6 +605,7 @@ def main() -> int:
     parser.add_argument("--suite-existing-work", type=Path, help="Run the extended live suite against a stack owned by a prepared harness folder; never starts or removes that stack")
     parser.add_argument("--extra-video", type=Path, help="Add a supplied controlled H264 MP4 to the live problems fixture")
     args = parser.parse_args()
+    VERSION = args.immich_version
     if not (args.run or args.prepare_only or args.suite_existing_work):
         parser.error("Choose --prepare-only, --run, or --suite-existing-work")
     work = args.work_dir.resolve()
@@ -595,8 +619,8 @@ def main() -> int:
         if args.run:
             evidence = run(work, source, project, args.extra_video)
         else:
-            evidence = {"status": "prepared_only", "immich_version": VERSION, "commit": COMMIT,
-                        "real_integration_executed": False, "compose_source": COMPOSE_URL}
+            evidence = {"status": "prepared_only", "immich_version": VERSION, "commit": PINNED[VERSION][0],
+                        "real_integration_executed": False, "compose_source": compose_url()}
         dump(work / "integration-evidence.json", evidence)
         print(json.dumps({"status": evidence["status"], "evidence": str(work / "integration-evidence.json")}))
         return 0

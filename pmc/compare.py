@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from .dates_compare import date_findings
-from .immich import decode_checksum
+from .immich import CHECKSUM_VERSION, decode_checksum
 from .media_compare import type_findings
 from .pairing import pair_findings
 
@@ -18,7 +18,7 @@ def compare(manifest: dict, destination: dict, mode: str, verified: dict | None 
     by_hash, by_name = defaultdict(list), defaultdict(list)
     assets = destination.get("assets", [])
     issues = list(manifest.get("issues", [])) + list(destination.get("issues", []))
-    checksum_compatible = destination.get("version") == "3.3.3"
+    checksum_compatible = destination.get("version") == CHECKSUM_VERSION
     untrusted = []
     for asset in assets:
         ident = asset["id"]

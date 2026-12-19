@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, SecretStr
 
 from .engine import Manager, SampleDestination, public_job
 from . import __version__
-from .immich import Immich, ImmichError
+from .immich import CHECKSUM_VERSION, Immich, ImmichError
 from .reports import export_html, export_json
 
 
@@ -68,6 +68,7 @@ def source_preview(root: Path):
 def destination_preview(dest):
     sizes = [(a.get("exifInfo") or {}).get("fileSizeInByte") for a in dest["assets"]]
     return {"version": dest["version"], "asset_count": len(dest["assets"]),
+            "checksum_supported": dest["version"] == CHECKSUM_VERSION,
             "known_bytes": sum(s for s in sizes if isinstance(s, (int, float)) and s >= 0),
             "unknown_sizes": sum(not isinstance(s, (int, float)) or s < 0 for s in sizes),
             "issues": dest.get("issues", []), "album_count": len(dest["albums"])}

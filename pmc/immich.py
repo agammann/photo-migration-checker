@@ -13,6 +13,10 @@ import httpx
 from .media import MediaCancelled, MediaInspector
 
 
+CHECKSUM_VERSION = "3.3.3"
+ORIGINAL_ONLY_VERSIONS = {"4.0.0"}
+
+
 class Cancelled(Exception):
     pass
 
@@ -155,7 +159,7 @@ class Immich:
                         items.append(item)
                         seen_ids.add(ident)
                 if "nextCursor" not in group:
-                    issues.append({"kind": "pagination", "message": "Server lacks the documented v3.3 cursor contract; coverage is incomplete."})
+                    issues.append({"kind": "pagination", "message": "Server did not return the documented search cursor; coverage is incomplete."})
                     break
                 page = group["nextCursor"]
                 if page is not None and not isinstance(page, str):
@@ -172,8 +176,8 @@ class Immich:
                                                 for k in ("major", "minor", "patch")):
             raise ImmichError("Unexpected Immich version response schema.")
         version = ".".join(str(version.get(k, "?")) for k in ("major", "minor", "patch"))
-        if not version.startswith("3."):
-            raise ImmichError("This adapter targets Immich 3.3.3; this server major version is unsupported.")
+        if not version.startswith("3.") and version not in ORIGINAL_ONLY_VERSIONS:
+            raise ImmichError(f"Immich {version} is not supported. Use a compatible Immich 3 server or 4.0.0.")
         assets, page_issues = self._pages(cancel)
         issues.extend(page_issues)
         assets_by_id = {item["id"]: item for item in assets}

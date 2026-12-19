@@ -81,7 +81,11 @@ export default function App() {
   }
   function onConnect(connected: Destination) {
     setDestination(connected); setConnectionId(connected.connection_id ?? null); setStep(2);
-    if (!resuming) setJob(null);
+    if (!resuming || (connected.checksum_supported === false && job?.mode === 'checksum')) {
+      setJob(null);
+      setMode(connected.checksum_supported === false ? 'original' : 'checksum');
+      setConsent(false);
+    }
     setResuming(false);
   }
   function onDemo(scenario: 'correct' | 'problems') {

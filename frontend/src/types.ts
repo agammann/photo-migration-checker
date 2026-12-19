@@ -10,6 +10,7 @@ export interface Destination {
   connection_id?: string;
   version: string;
   asset_count: number;
+  checksum_supported?: boolean;
   known_bytes: number;
   unknown_sizes: number;
   issues: unknown[];

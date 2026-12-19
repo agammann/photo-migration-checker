@@ -1,0 +1,29 @@
+name: Disposable Immich integration
+on:
+  push:
+    paths:
+      - 'pmc/**'
+      - 'scripts/immich_integration.py'
+      - 'requirements.lock'
+      - '.github/workflows/immich-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        immich: [v3.3.3, v4.0.0]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.lock
+      - name: Scan disposable synthetic media
+        env:
+          IMMICH_FIXTURE_VERSION: ${{ matrix.immich }}
+        run: python scripts/immich_integration.py --run --immich-version "$IMMICH_FIXTURE_VERSION" --work-dir "$RUNNER_TEMP/pmc-immich"
