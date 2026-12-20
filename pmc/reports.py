@@ -2,6 +2,8 @@
 import html
 import json
 
+from .compare import needs_attention
+
 
 def export_json(report: dict) -> bytes:
     return json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8")
@@ -19,7 +21,8 @@ def export_html(report: dict) -> bytes:
     rows = []
     for f in report["findings"]:
         details = {k: v for k, v in f.items() if k not in {"path", "evidence", "message", "status", "kind", "asset_ids"}}
-        rows.append(f'<tr><td>{e(f["path"])}</td><td>{e(f["evidence"])}</td><td>{e(", ".join(f.get("asset_ids", [])))}</td>'
+        group = "attention" if needs_attention(f) else "other"
+        rows.append(f'<tr class="{group}"><td>{e(f["path"])}</td><td>{e(f["evidence"])}</td><td>{e(", ".join(f.get("asset_ids", [])))}</td>'
                     f'<td>{e(f["message"])}<details><summary>Evidence</summary><pre>{e(json.dumps(details, ensure_ascii=False, indent=2))}</pre></details></td></tr>')
     document = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
@@ -27,6 +30,7 @@ def export_html(report: dict) -> bytes:
 body{{font:16px/1.5 system-ui,sans-serif;color:#182620;background:#fff;max-width:1300px;margin:48px auto;padding:0 24px}}
 h1{{font-size:32px}} .notice{{padding:18px;background:#fff3d9;border:1px solid #e8c788}} table{{border-collapse:collapse;width:100%;font-size:14px}}
 td,th{{text-align:left;vertical-align:top;border-bottom:1px solid #dce2df;padding:12px;overflow-wrap:anywhere}}th{{background:#f5f7f6}}
+#attention-only:checked ~ table .other{{display:none}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}} .stats{{display:flex;gap:40px;flex-wrap:wrap;margin:24px 0}} footer{{margin:32px 0;color:#52645a}}
 </style><h1>Photo Migration Checker</h1>
 <p>Independent read-only verification report. {e(report.get("created_at", ""))}</p>
@@ -51,6 +55,8 @@ Recognized empty auxiliary metadata is retained with its hashes and a neutral st
 {e(pairs.get("differences", 0))} differences, {e(pairs.get("unresolved", 0))} unresolved.
 Media types: {e(media.get("agreements", 0))} agree, {e(media.get("differences", 0))} differ,
 {e(media.get("unresolved", 0))} unresolved, {e(media.get("unmatched", 0))} unmatched source occurrences.</p>
+<input type="checkbox" id="attention-only">
+<label for="attention-only">Show only findings needing attention ({e(summary["attention"])} of {len(rows)})</label>
 <table><thead><tr><th>Source file / scope</th><th>Evidence</th><th>Destination asset IDs</th><th>Explanation</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <footer><ul>{"".join(f"<li>{e(x)}</li>" for x in report["limitations"])}</ul>
 Report contains relative file paths, album names, asset IDs, dates and content hashes. Treat it as sensitive.</footer></html>'''

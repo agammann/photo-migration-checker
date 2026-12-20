@@ -1,4 +1,6 @@
+from html import escape
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -47,6 +49,17 @@ def test_sample_entire_http_flow_and_reports(app_client, scenario):
     assert report["demo"] is True
     assert "not a real Immich validation" in html
     assert "Content-Security-Policy" in html
+    assert '<script' not in html and ' src=' not in html and ' href=' not in html
+    assert '<input type="checkbox" id="attention-only">' in html
+    assert '#attention-only:checked ~ table .other' in html
+    rows = re.findall(r'<tr class="(attention|other)"><td>(.*?)</td>', html, re.S)
+    assert rows == [
+        ("other" if f["status"] in {"original", "checksum", "not_applicable"} else "attention",
+         escape(f["path"]))
+        for f in report["findings"]
+    ]
+    assert sum(group == "attention" for group, _ in rows) == report["summary"]["attention"]
+    assert html.count("<summary>Evidence</summary>") == len(rows)
     assert str(app.state.manager.data_dir) not in html
     assert "attachment" in exported.headers["content-disposition"]
     assert client.get(f'/api/scans/{job["id"]}/export?format=csv').status_code == 400

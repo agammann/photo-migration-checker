@@ -13,6 +13,10 @@ LABELS = {"original": "Verified original bytes", "checksum": "Server-reported ch
           "ambiguous": "Ambiguous", "inaccessible": "Inaccessible", "unsupported": "Unsupported"}
 
 
+def needs_attention(finding: dict) -> bool:
+    return finding["status"] not in {"original", "checksum", "not_applicable"}
+
+
 def compare(manifest: dict, destination: dict, mode: str, verified: dict | None = None) -> dict:
     verified = verified or {}
     by_hash, by_name = defaultdict(list), defaultdict(list)
@@ -166,7 +170,7 @@ def compare(manifest: dict, destination: dict, mode: str, verified: dict | None 
                          "Original not independently verified; checksum algorithm/provenance is unknown or unsupported."})
     counts = Counter(f["status"] for f in findings if f["kind"] == "content")
     matched = counts["original"] + counts["checksum"]
-    attention = sum(f["status"] not in {"original", "checksum", "not_applicable"} for f in findings)
+    attention = sum(needs_attention(f) for f in findings)
     inventory = manifest.get("inventory_summary", {})
     return {"schema_version": 3, "mode": mode, "immich_version": destination.get("version"),
             "coverage": {"capture_dates": capture_coverage, "container_dates": container_coverage,
