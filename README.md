@@ -2,6 +2,8 @@
 
 A free, open-source, local, read-only Google Takeout to Immich verification tool. Compare an extracted export against the assets and albums your Immich API key can read. Inspect the evidence and export an offline HTML or JSON report.
 
+**Same filename, different photo?** In the [fictional scan report](docs/sample-report.json#L177-L190), `Family/tampered.png` keeps its name but its SHA-256 starts with `7899d6ce` instead of `41e5e975`. [See the flagged results](docs/screenshots/problems-desktop.png) before trying a scan.
+
 ## Try a fictional scan first
 
 With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.5/photo_migration_checker-0.1.5-py3-none-any.whl). It includes the interface. You can try it without a Takeout folder, Immich server or API key.
