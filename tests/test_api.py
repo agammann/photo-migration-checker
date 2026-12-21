@@ -102,6 +102,16 @@ def test_local_http_client_cannot_obtain_or_reuse_another_launch_capability(tmp_
         assert len(client.get("/api/scans").json()) == 1
 
 
+def test_unavailable_home_is_a_folder_error(app_client, monkeypatch):
+    _, client = app_client
+
+    def unavailable(path):
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr(Path, "expanduser", unavailable)
+    assert client.post("/api/source", json={"path": "~/Pictures"}).status_code == 400
+
+
 def test_checkpoint_directory_cannot_be_inside_selected_source(app_client):
     app, client = app_client
     assert client.post("/api/source", json={"path": str(app.state.manager.data_dir)}).status_code == 400

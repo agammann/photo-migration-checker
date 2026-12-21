@@ -127,7 +127,7 @@ def create_app(data_dir: Path | None = None):
             root = Path(body.path).expanduser()
             preview = source_preview(root)
             return {"source_id": manager.source(root), **preview}
-        except (OSError, ValueError):
+        except (OSError, ValueError, RuntimeError):
             raise HTTPException(400, "Folder is unavailable. Choose a locally extracted Takeout folder with read access.") from None
 
     @app.post("/api/folder")
