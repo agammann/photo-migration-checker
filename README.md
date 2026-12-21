@@ -2,6 +2,8 @@
 
 A free, open-source, local, read-only Google Takeout to Immich verification tool. Compare an extracted export against the assets and albums your Immich API key can read. Inspect the evidence and export an offline HTML or JSON report.
 
+**[Investigate a mismatched photo](https://project-demos.alx21.chatgpt.site/photo-migration-checker/)** · [Demo source](https://github.com/agammann/photo-migration-checker/blob/main/docs/try-it.html)
+
 **Same filename, different photo?** In the [fictional scan report](docs/sample-report.json#L177-L190), `Family/tampered.png` keeps its name but its SHA-256 starts with `7899d6ce` instead of `41e5e975`. [See the flagged results](docs/screenshots/problems-desktop.png) before trying a scan.
 
 ## Try a fictional scan first

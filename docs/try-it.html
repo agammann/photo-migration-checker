@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content findings · Photo Migration Checker</title>
+<style>
+:root {color-scheme:dark; --bg:#101015; --panel:#1a1821; --ink:#f5f3ff; --muted:#c0b9ce;
+  --line:#41394e; --lime:#d4ff3f; --red:#ff9399; --lav:#c3acff}
+* {box-sizing:border-box}
+body {margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums}
+header {border-bottom:1px solid var(--line)}
+header>div,main {max-width:1200px; margin:auto; padding:0 26px}
+header>div,.flex,.logo,nav,.filters,.mode,.file,footer {display:flex; align-items:center; gap:14px}
+header>div,.flex,.file,footer {justify-content:space-between}
+header>div {height:72px}
+.logo {font-size:21px; font-weight:700; letter-spacing:-.7px; gap:10px}
+svg {flex:none}
+a {color:var(--lime); text-underline-offset:4px}
+nav,a,small,button,select,footer {font-size:14px}
+button,select,input {font-family:inherit; color:inherit; background:var(--bg); padding:10px 14px;
+  border-radius:5px; border:1px solid #685d7b; min-height:42px}
+button,select {cursor:pointer; font-weight:600}
+input {min-width:0; font-size:16px; flex:1}
+input::placeholder {color:var(--muted)}
+button:hover,select:hover {background:#302742}
+:focus-visible {outline:3px solid var(--lime); outline-offset:3px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(30px,3.6vw,43px); letter-spacing:-1.5px; line-height:1.2}
+.top {margin:25px 0 20px}
+.top p,footer,small,#explain {color:var(--muted)}
+.top p {margin-top:6px}
+.mode {gap:3px; padding:4px; border:1px solid #655977; border-radius:8px}
+.mode button {font-size:16px; border:0}
+.mode button:focus-visible {position:relative; z-index:1}
+.mode [aria-pressed=true] {color:var(--bg); background:var(--lime)}
+.progress {height:7px; background:#51465e; margin:10px 0 20px; display:flex; gap:3px}
+.progress i {flex:1; background:currentColor}
+.good {color:var(--lime)}
+.bad {color:var(--red)}
+.other {color:#ffc274}
+.work {display:grid; grid-template-columns:1.07fr 1fr; gap:28px; align-items:start}
+section {min-width:0}
+.filters {gap:10px; margin:0 0 12px}
+#rows {border-top:1px solid var(--line); padding:1px 0}
+.file {text-align:left; width:100%; padding:12px; font-size:16px; font-weight:500;
+  border:0; border-bottom:1px solid var(--line); border-radius:0; gap:8px}
+.file[aria-pressed=true] {background:#302246; box-shadow:inset 3px 0 var(--lime)}
+.file:focus-visible {outline-offset:-3px}
+.file b {font-size:14px; flex:none; font-weight:600}
+.file span {overflow-wrap:anywhere}
+.pager {margin-top:10px; flex-wrap:wrap; gap:6px}
+.pager button {min-height:36px; padding:6px 10px}
+button:disabled {opacity:.55; cursor:default}
+#detail {background:var(--panel); border:1px solid var(--line); padding:24px 26px; border-radius:10px}
+h2 {font-size:26px; letter-spacing:-.65px; overflow-wrap:anywhere}
+#result {margin:6px 0; font-weight:650; font-size:18px}
+#pairs {margin-top:20px}
+.digest {padding:14px 0; border-top:1px solid var(--line)}
+.digest small {color:inherit}
+code {display:block; font:16px/1.45 ui-monospace,monospace; word-break:break-all; text-wrap:balance; margin:9px 0; color:var(--ink)}
+code b {color:var(--lav)}
+.different code b {color:var(--red)}
+.strip {display:flex; gap:2px; height:32px; align-items:end; color:var(--lav)}
+.strip i {flex:1; background:currentColor}
+.different .strip {color:var(--red)}
+footer {padding:14px 0; border-top:1px solid var(--line); margin-top:16px; flex-wrap:wrap}
+@media(max-width:920px){
+  .work {gap:16px}
+  .mode button {padding:8px 10px; font-size:14px}
+  #detail {padding:18px}
+  .top {flex-wrap:wrap}
+  select {max-width:54%}
+}
+@media(max-width:760px){
+  header>div,main {padding:0 16px}
+  header>div {height:66px; gap:8px}
+  .logo {font-size:17px; line-height:1.2; gap:7px}
+  nav {gap:10px}
+  nav button {padding:7px 9px}
+  .work {display:flex; flex-direction:column}
+  section,.mode {width:100%}
+  #detail {order:-1; padding:14px 16px}
+  h2 {font-size:22px}
+  .top {margin:16px 0 12px; gap:12px}
+  .top p,#summary {font-size:14px}
+  .mode button {flex:1; padding:6px 2px}
+  .progress {margin:7px 0 14px}
+  .strip {height:22px; gap:1px}
+  code {font-size:14px; margin:6px 0}
+  .digest {padding:10px 0}
+  #pairs {margin-top:12px}
+  input,select {padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">
+      <svg viewBox="0 0 34 34" width="32" height="32" fill="none" stroke="#d4ff3f" stroke-width="2.4" aria-hidden="true">
+        <rect x="2" y="3" width="25" height="23" rx="4"/>
+        <circle cx="10" cy="10" r="2" fill="#d4ff3f"/>
+        <path d="m3 22 7-7 5 5 6-8 6 6M16 26l6 6 11-12" stroke-linejoin="round"/>
+      </svg>Photo Migration Checker
+    </div>
+    <nav><a href="https://github.com/agammann/photo-migration-checker">GitHub</a><button id="reset">Reset</button></nav>
+  </div>
+</header>
+<main>
+  <div class="flex top">
+    <div><h1>Content findings</h1><p>Fictional Takeout to Immich replay · No uploads</p></div>
+    <div class="mode" role="group" aria-label="Verification level">
+      <button id="stored">Stored checksum</button>
+      <button id="original">Original bytes</button>
+    </div>
+  </div>
+  <div id="summary" aria-live="polite"></div>
+  <div class="progress" aria-hidden="true" id="bar"></div>
+  <div class="work">
+    <section aria-label="Filter and select a source file">
+      <div class="filters">
+        <input id="query" type="search" aria-label="Filter by file path" placeholder="Filter by path">
+        <select id="filter" aria-label="Finding category">
+          <option value="all">All findings</option>
+          <option value="attention">Needs attention</option>
+          <option value="match">Content matched</option>
+          <option value="missing">Missing</option>
+          <option value="mismatched">Mismatched</option>
+          <option value="unsupported">Unsupported</option>
+        </select>
+      </div>
+      <div id="rows"></div>
+      <div class="flex pager">
+        <small id="shown" aria-live="polite"></small>
+        <div id="pages">
+          <button id="prev">Previous</button>
+          <button id="next">Next</button>
+        </div>
+      </div>
+    </section>
+    <section id="detail" aria-label="Selected file" tabindex="-1">
+      <div aria-live="polite">
+        <small id="path"></small>
+        <h2 id="name"></h2>
+        <p id="result"></p>
+        <p id="explain"></p>
+      </div>
+      <div id="pairs"></div>
+      <small id="legend"></small>
+    </section>
+  </div>
+  <footer>
+    <span>Content only. Dates, albums and media types are separate checks. Keep your originals.</span>
+    <a href="https://github.com/agammann/photo-migration-checker/blob/d9de73b6650ab873ac7d85586c7accfade1bb5dd/docs/sample-report.json#L177-L190">Sample report</a>
+  </footer>
+</main>
+<script>
+'use strict';
+// Recorded with pmc.sample.create_sample(base, "problems") and pmc.compare.compare
+// Path, source size, SHA-256, SHA-1, original result, checksum result
+const files = [
+  ["Family/broken.png", 73, "96c6bdb34094721d389c586783720d4785ec7e921c5bde9eb081465b67226eea", "c1f1c50479dcfe24bdb7a1c3ef57a105de06bd4c", "original", "checksum"],
+  ["Family/collision.png", 73, "d21f572295dfffedb273d941589b301b5b6ca1fdc665b5a7b650fe2043947fc2", "98e7cbcd006e2f0b66682fa84bf9a91f8af9bbb8", "original", "checksum"],
+  ["Family/portrait-edited.png", 73, "c56738addcde0a7eebfa5f8698cab747edb236134d70b72c3b96cca98f881b5a", "f2d33ac33fd76d046b6813a3c6d3c3972e6f1fc3", "missing", "missing"],
+  ["Family/portrait.png", 73, "8d8d44043ee8e8aa759800683be2355dcbc15e3ce7042038b5403c0536fe3cab", "77fdd9f02a773079fa308c12bd928a343d15bc46", "missing", "missing"],
+  ["Family/sunrise.png", 73, "f9dc683c68b2bf0c9149b765af8481de80916ce9a11cf99c6a0a3234f37e2999", "1209212d1548dd202101350c2847905e7a0166bd", "original", "checksum"],
+  ["Family/tampered.png", 73, "41e5e975204d12db29e29f04d91bfa3417dbecdb053e288775a171ad96af026b", "2713370046d65f93285e1cda7922f550762d3c26", "mismatched", "checksum"],
+  ["Family/this-is-a-very-long-takeout-filename-alpha.png", 73, "6618cfc6cbae01df0a79ce50deb3f5e6f306d53bc52e2dbc8dabf1f329a4b337", "8f00302534a08f3d7d9e6a2aaa1420dbe91ecf08", "original", "checksum"],
+  ["Family/this-is-a-very-long-takeout-filename-beta.png", 73, "27d99dd4ea644910c1b03335b0667f5b86a63c513304866fa3c966ee2330e294", "2366ce017b667e7e2ca79360a24dce56af5f7185", "original", "checksum"],
+  ["Unsupported/live.aae", 51, "bb76ddac0d398d91af99d8c95f55f097180ac220b5d78bf972b59fe487089f33", "123d581d7a5d783f1576c74d20d1c2cea116c99a", "unsupported", "unsupported"],
+  ["Unsupported/unknown.bin", 28, "81354f103381cee4b209dec34b2ab611402e5b89918db90ad5e53d4b40b59dd8", "d0036cdf1123d50f677f38a27fcb03a6bd80909d", "unsupported", "unsupported"],
+  ["Videos/clip.avi", 312, "50aee1058ca47be9725b18a1f380990fbc3e5f98db4f1e67d684153bddbf2de2", "ebfb8394e9e89f958c5fe8837c8ce9ae412ed92d", "original", "checksum"],
+  ["Videos/live.avi", 312, "1ea0d6944b9b38a8aeddb5f2868cbdbaa4b85fc1c87dd90e7cc19fce87830963", "d1d725ce5ec40d792df9fc9ac3b2e3ce7a90a41e", "original", "checksum"],
+  ["Videos/live.png", 73, "51a7b00d359aee9a1ccbb990fd0e47bf194cd10413c8650bafb301d921be814f", "fa94133a9f0210410296b497c43bcc75d78625b3", "original", "checksum"],
+  ["Weekend/clock.png", 73, "6b995e704164d6abf93b66fa5196e9c9426d3ecf4be10e4d2f9d9f5d74b79481", "3b76ac77287aab6bd05ccd956a65c31f83284a06", "original", "checksum"],
+  ["Weekend/collision.png", 73, "e63694fa869b2a78d697e908ab6f84dea773214bcc74afc80e012595d749bc49", "74672477dd88a37115c40d2f1b4efc856604712a", "original", "checksum"],
+  ["Weekend/dated.png", 73, "5be33f2362eee37f7e1298d15d8fe26b09ff770000814fece07c6d222f255542", "3e5f0df8d1e96631f8cd16d2ca8cb5c8257d4b32", "original", "checksum"],
+  ["Weekend/sunrise.png", 73, "f9dc683c68b2bf0c9149b765af8481de80916ce9a11cf99c6a0a3234f37e2999", "1209212d1548dd202101350c2847905e7a0166bd", "original", "checksum"]
+];
+const changed = '7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685';
+const $ = id => document.getElementById(id);
+const labels = {original:'Verified', checksum:'Stored match', mismatched:'Mismatched',
+  missing:'Missing', unsupported:'Unsupported'};
+const attentionFree = new Set(['original', 'checksum', 'not_applicable']);
+function needsAttention(finding) {
+  return !attentionFree.has(finding.status);
+}
+function tone(status) {
+  if (!needsAttention({status})) return 'good';
+  return status === 'unsupported' ? 'other' : 'bad';
+}
+let original, selected;
+const statusOf = file => file[original ? 4 : 5];
+
+// A line for each hex digit, in order. Keep the full hash selectable.
+function digest(title, hash, size, different = false) {
+  const block = document.createElement('div');
+  block.className = different ? 'digest different' : 'digest';
+  const head = document.createElement('div');
+  head.className = 'flex';
+  const bytes = document.createElement('small');
+  bytes.textContent = size;
+  head.append(title, bytes);
+  const code = document.createElement('code');
+  const prefix = document.createElement('b');
+  prefix.textContent = hash.slice(0,8);
+  code.append(prefix, hash.slice(8));
+  const strip = document.createElement('div');
+  strip.className = 'strip';
+  strip.setAttribute('aria-hidden','true');
+  for (const digit of hash) {
+    const mark = document.createElement('i');
+    mark.style.height = (parseInt(digit,16) + 1) * 6.25 + '%';
+    strip.append(mark);
+  }
+  block.append(head,code,strip);
+  $('pairs').append(block);
+}
+function inspect() {
+  $('pairs').replaceChildren();
+  $('detail').hidden = !selected;
+  for (const button of $('rows').children) {
+    button.setAttribute('aria-pressed', button.dataset.path === selected?.[0]);
+  }
+  if (!selected) return;
+  const [path,size,sha256,sha1] = selected;
+  const status = statusOf(selected);
+  const mismatch = status === 'mismatched';
+  const [folder,name] = path.split('/');
+  $('path').textContent = folder + ' / ' + (original ? 'SHA-256' : 'SHA-1');
+  $('name').textContent = name;
+  $('result').className = tone(status);
+  $('result').textContent = {
+    original:'Verified original bytes', checksum:'Server-reported checksum match',
+    mismatched:'Same filename, different bytes', missing:'Missing', unsupported:'Unsupported'
+  }[status];
+  $('explain').textContent = {
+    original:'The destination original matches the Takeout SHA-256.',
+    checksum:'The upload checksum agrees. Current bytes were not checked.' +
+      (selected[4] === 'mismatched' ? ' Switch to Original bytes to see what changed.' : ''),
+    mismatched:'The stored checksum matches. The original bytes differ.',
+    missing:original ? 'No accessible original matches this SHA-256.' :
+      'No stored upload checksum matches. Current bytes were not checked.',
+    unsupported:'The report inventories this source format without verifying a destination match.'
+  }[status];
+  const source = original ? sha256 : sha1;
+  digest('Takeout source',source,size + ' bytes');
+  // In the recorded sample all matches share the source digest.
+  // Only the mismatched PNG has a distinct destination original.
+  if (mismatch || tone(status) === 'good') {
+    if (original) digest('Immich original',mismatch ? changed : source,(mismatch ? 68 : size) + ' bytes',mismatch);
+    else digest('Immich stored checksum',source,'SHA-1');
+  }
+  $('legend').textContent = 'Bar height shows each hex digit from 0 to f.';
+}
+const pageSize = 8;
+function showRows(step = 0) {
+  const query = $('query').value.trim().toLowerCase();
+  const filter = $('filter').value;
+  const results = files.filter(file => {
+    const status = statusOf(file);
+    const matches = filter === 'all' || filter === status ||
+      (filter === 'attention' && needsAttention({status})) ||
+      (filter === 'match' && !needsAttention({status}));
+    return matches && file[0].toLowerCase().includes(query);
+  });
+  if (!results.includes(selected)) selected = results[0];
+  $('rows').replaceChildren();
+  const page = Math.floor(results.indexOf(selected) / pageSize) + step;
+  const start = Math.max(0,page * pageSize);
+  const visible = results.slice(start,start + pageSize);
+  if (step) selected = visible[0];
+  $('pages').hidden = results.length <= pageSize;
+  $('prev').disabled = !start;
+  $('next').disabled = start + pageSize >= results.length;
+  for (const file of visible) {
+    const button = document.createElement('button');
+    button.className = 'file';
+    button.dataset.path = file[0];
+    const path = document.createElement('span');
+    path.textContent = file[0];
+    const state = document.createElement('b');
+    state.className = tone(statusOf(file));
+    state.textContent = labels[statusOf(file)];
+    button.append(path,state);
+    button.onclick = () => {
+      selected = file;
+      inspect();
+      if (matchMedia('(max-width:760px)').matches) {
+        $('detail').focus({preventScroll:true});
+        document.querySelector('.mode').scrollIntoView();
+      }
+    };
+    $('rows').append(button);
+  }
+  $('shown').textContent = results.length ? (start + 1) + '–' + (start + visible.length) + ' of ' + results.length + ' findings' :
+    'No matching files. Clear the path or change the category.';
+  inspect();
+  if (step) {
+    $('rows').firstChild.focus({preventScroll:true});
+    $('rows').scrollIntoView({block:'nearest'});
+  }
+}
+function mode(isOriginal) {
+  original = isOriginal;
+  $('original').setAttribute('aria-pressed',original);
+  $('stored').setAttribute('aria-pressed',!original);
+  const states = files.map(statusOf);
+  const matches = states.filter(s => tone(s) === 'good').length;
+  $('summary').textContent = matches + ' of ' + files.length + ' matched · ' +
+    (files.length - matches) + ' need attention';
+  $('bar').replaceChildren();
+  for (const state of states) {
+    const bar = document.createElement('i');
+    bar.className = tone(state);
+    $('bar').append(bar);
+  }
+  showRows();
+}
+function reset() {
+  $('filter').value = 'all';
+  $('query').value = '';
+  selected = files.find(file => file[4] === 'mismatched');
+  mode(true);
+}
+$('stored').onclick = () => mode(false);
+$('original').onclick = () => mode(true);
+$('query').oninput = () => showRows();
+$('filter').onchange = () => showRows();
+$('next').onclick = () => showRows(1);
+$('prev').onclick = () => showRows(-1);
+$('reset').onclick = reset;
+reset();
+</script>
+<!--
+MIT License
+
+Copyright (c) 2026 agammann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body>
+</html>
