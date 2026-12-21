@@ -29,12 +29,17 @@ const preview = new URL(process.env.PMC_PREVIEW_URL ?? 'http://127.0.0.1:8767');
 assert(preview.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(preview.hostname), 'Preview must be an isolated loopback HTTP app.');
 assert(preview.port && !['8765', '8766'].includes(preview.port), 'Use a dedicated preview port, such as 8767.');
 const output = path.resolve(process.env.PMC_REAL_BROWSER_OUTPUT ?? path.join(project, '../../work/real-immich-browser', scenario));
-const screenshots = path.join(project, 'docs/screenshots/real-immich');
+const screenshots = path.join(output, 'screenshots');
 const dataDir = path.resolve(process.env.PMC_REAL_DATA_DIR ?? path.join(output, 'pmc-state'));
 const lifecycleDelay = Number(process.env.PMC_REAL_LIFECYCLE_DELAY_MS ?? 2000);
 assert(Number.isFinite(lifecycleDelay) && lifecycleDelay >= 0 && lifecycleDelay <= 30000, 'Lifecycle delay must be between 0 and 30000 milliseconds.');
 const observerLedger = process.env.PMC_REAL_OBSERVER_LEDGER;
 await Promise.all([mkdir(output, { recursive: true }), mkdir(screenshots, { recursive: true })]);
+
+const transfers = [];
+async function ledgerIndex() {
+  return observerLedger ? JSON.parse(await readFile(observerLedger, 'utf8')).length : null;
+}
 
 const checks = [], errors = [], expectedNetworkEvents = [], requestOrigins = new Set();
 let credentialInRequestUrl = false;
@@ -144,7 +149,7 @@ async function startScan(mode) {
     await page.getByText('Expected transfer:', { exact: false }).waitFor();
     await page.getByRole('checkbox').check();
   }
-  const observerStartIndex = observerLedger ? JSON.parse(await readFile(observerLedger, 'utf8')).length : null;
+  const observerStartIndex = await ledgerIndex();
   const pending = page.waitForResponse(response => new URL(response.url()).pathname === '/api/scans' && response.request().method() === 'POST');
   await button.click();
   const response = await pending;
@@ -201,6 +206,7 @@ async function finished(job, mode) {
   const saved = await api(`/scans/${encodeURIComponent(job.id)}`);
   assert.equal(saved.status, 'completed');
   verifyReport(saved.report, mode);
+  if (observerLedger) transfers.push({ mode, start: job.observerStartIndex, end: await ledgerIndex(), bytes: saved.report.bytes_transferred });
   return saved;
 }
 
@@ -246,6 +252,10 @@ async function inspectAndExport(job, mode) {
       await firstEvidence.locator('summary').click();
       assert.equal(typeof JSON.parse(await firstEvidence.locator('pre').textContent()).source_sha256, 'string', 'Offline evidence disclosure should retain the source hash.');
       assert.equal(remote.length, 0, 'Offline HTML requested a remote resource.');
+      const attention = offline.getByRole('checkbox', { name: /Show only findings needing attention/ });
+      await attention.check();
+      assert.equal(await offline.locator('tbody tr:visible').count(), report.summary.attention);
+      await attention.uncheck();
       await capture(`${mode}-html-export`, offline);
       await offline.close();
     }
@@ -309,6 +319,7 @@ try {
     assert.equal(stopped.status, 'cancelled');
     assert.equal(stopped.report, null);
     await capture('cancelled');
+    cancelled.observerStartIndex = await ledgerIndex();
     await page.getByRole('button', { name: 'Resume scan', exact: true }).click();
     const resumed = await finished(cancelled, 'original');
     assert.equal(resumed.report.bytes_transferred, originalTransferBytes, 'Resume must freshly transfer the full original inventory.');
@@ -322,6 +333,8 @@ try {
     assert.equal(beforeInterruption.status, 'running', 'Controlled live scan ended before process interruption.');
     restarting = true;
     await stopPreview();
+    // Leave the old document before starting a new session at the same origin.
+    await page.goto('about:blank');
     await startPreview();
     await page.goto(launchUrl);
     restarting = false;
@@ -333,6 +346,7 @@ try {
     await capture('interrupted-after-restart');
     await page.getByRole('button', { name: 'Reconnect to resume', exact: true }).click();
     await connectDestination();
+    interrupted.observerStartIndex = await ledgerIndex();
     await page.getByRole('button', { name: 'Resume scan', exact: true }).click();
     const recovered = await finished(interrupted, 'original');
     assert.equal(recovered.report.bytes_transferred, originalTransferBytes, 'Recovery must freshly transfer the full original inventory.');
@@ -345,7 +359,7 @@ try {
   assert.equal(credentialInRequestUrl, false, 'Credential appeared in a browser request URL.');
   assert.equal(errors.length, 0, `Browser errors: ${JSON.stringify(errors)}`);
   check('no browser-storage persistence, credential URLs, external browser requests or unexpected console/page errors');
-  const evidence = { scenario, destination: 'Disposable Docker Immich', immich_version: expected.immich_version, browser: await browser.version(), viewports: ['1505x1045', '390x844'], checks, errors, expected_restart_network_events: expectedNetworkEvents, limitations: ['Controlled synthetic media and disposable users; no permissioned real Takeout sample was used.'] };
+  const evidence = { scenario, transfers, destination: 'Disposable Docker Immich', immich_version: expected.immich_version, browser: await browser.version(), viewports: ['1505x1045', '390x844'], checks, errors, expected_restart_network_events: expectedNetworkEvents, limitations: ['Controlled synthetic media and disposable users; no permissioned real Takeout sample was used.'] };
   await writeFile(path.join(output, 'browser-real-evidence.json'), JSON.stringify(evidence, null, 2));
   console.log(`Live ${scenario}: ${checks.length} browser checks passed. Immich ${expected.immich_version}.`);
 } catch (error) {
@@ -353,6 +367,5 @@ try {
   console.error(redact(error instanceof Error ? error.message : error));
   process.exitCode = 1;
 } finally {
-  if (browser) await browser.close();
-  await stopPreview();
+  try { if (browser) await browser.close(); } finally { await stopPreview(); }
 }
