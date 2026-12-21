@@ -8,7 +8,7 @@ A free, open-source, local, read-only Google Takeout to Immich verification tool
 
 ## Try a fictional scan first
 
-With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.5/photo_migration_checker-0.1.5-py3-none-any.whl). It includes the interface. You can try it without a Takeout folder, Immich server or API key.
+With Python 3.11 or newer, [download the 0.1.6 wheel](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.6/photo_migration_checker-0.1.6-py3-none-any.whl). It includes the interface. You can try it without a Takeout folder, Immich server or API key.
 
 **Launch the wheel from outside any cloned source tree.** Use a separate folder for the wheel and its virtual environment. From the project root, Python can load the checkout’s `pmc` folder first, which may lack the built interface.
 
@@ -18,7 +18,7 @@ With Python 3.11 or newer, [download the 0.1.5 wheel](https://github.com/agamman
 2. Select **Verify original bytes**. Review the transfer notice, check the consent box and select **Start read-only scan**. For this sample the bytes stay local.
 3. In **Results**, expect **8** content matches and **0 findings** needing attention. Select a row to inspect its evidence, or choose **Export HTML** or **Export JSON**. For a second run with intentional differences, choose **Sample with problems** at **Source**.
 
-The **0.1.5** wheel and source bundle offer the **Needs attention** filter only in the app. They can count unreadable source files as duplicates. [Build the current `main` checkout](#build-and-test-from-a-checkout) to filter offline HTML reports, exclude unreadable files from duplicate counts or verify original bytes on Immich 4.0.0.
+The **0.1.5** wheel and source bundle offer the **Needs attention** filter only in the app. They can count unreadable source files as duplicates. [Upgrade to 0.1.6](docs/RELEASE.md#upgrade-and-rollback) to filter newly exported offline HTML reports by **Needs attention**. New scans exclude unreadable files from duplicate counts.
 
 The app keeps uncertainty visible, including the one edited-photo date that cannot be established reliably from the tested export. See [downloads](https://github.com/agammann/photo-migration-checker/releases), [installation details](docs/RELEASE.md), and [test evidence](docs/TESTING.md).
 
@@ -48,7 +48,7 @@ python3 -m venv .venv
 .venv/bin/python -m pmc --data-dir ./private-checkpoints
 ```
 
-Open the **private link printed by that terminal**, including its `#session=...` ending. The app reserves its loopback port before printing the link. Leave the terminal open. Press Ctrl+C to stop the app. The 0.1.5 wheel and source bundle may print a `KeyboardInterrupt` traceback on shutdown. The current checkout handles Ctrl+C quietly. The explicit data directory above keeps scan history and checkpoints together. Keep it outside the selected Takeout folder. Without `--data-dir` or `PMC_DATA_DIR`, the default is `.pmc` relative to the directory where the app starts. To select another port:
+Open the **private link printed by that terminal**, including its `#session=...` ending. The app reserves its loopback port before printing the link. Leave the terminal open. Press Ctrl+C to stop the app. The 0.1.5 wheel and source bundle may print a `KeyboardInterrupt` traceback on shutdown. Version 0.1.6 handles Ctrl+C quietly. The explicit data directory above keeps scan history and checkpoints together. Keep it outside the selected Takeout folder. Without `--data-dir` or `PMC_DATA_DIR`, the default is `.pmc` relative to the directory where the app starts. To select another port:
 
 ```sh
 python -m pmc --port 8766 --data-dir ./private-checkpoints
@@ -70,7 +70,7 @@ The problem sample includes omitted originals and an edit, changed bytes, a date
 
 1. Extract Takeout yourself and select the folder using the native picker or its path. ZIP extraction is outside this release. Nothing in the selected source tree is written.
 2. In Immich, create a dedicated API key with **asset.read** and **album.read**. Add **asset.download** only for original-byte verification. Enter it in the local password field. Never paste a key into an issue or chat. Keys stay only in the app process and disappear when it stops. Reconnect after restarting.
-3. Enter the server's base HTTP(S) URL. Credentials, queries and fragments in URLs are rejected; redirects are not followed. HTTPS is recommended when traffic leaves the same computer. Version 0.1.5 targets Immich 3.3.3 and rejects other major versions. The current `main` checkout also accepts Immich 4.0.0 in original-byte mode only and rejects all other 4.x versions. Stored-checksum proof requires exactly 3.3.3 in both versions.
+3. Enter the server's base HTTP(S) URL. Credentials, queries and fragments in URLs are rejected; redirects are not followed. HTTPS is recommended when traffic leaves the same computer. Version 0.1.6 accepts Immich 3.x and exactly 4.0.0. Stored-checksum verification requires **3.3.3**. On 4.0.0 and other accepted versions, choose **Verify original bytes**.
 4. Review the source and accessible destination scope. **Checksum mode** reads stored server evidence and does not download originals. **Original mode** streams **every accessible active destination original**, including unrelated items, to find matches independently of server checksum provenance. It can transfer the entire accessible collection. The preview shows known total sizes and counts unknown sizes; there is no transfer quota. Choose this mode explicitly before it starts.
 5. Keep both collections stable while scanning. Cancel is cooperative between chunks / requests. An in-flight request can take up to its timeout before cancellation is observed. Open a stopped library scan in **Previous scans**, choose **Reconnect to resume**, then connect to its original server and choose **Resume scan**. Use **Change connection** if you selected a different server. The scan ID and durable checkpoints remain. Source and destination are re-enumerated, and **originals are downloaded again on resume** to verify current bytes.
 6. Review coverage and unresolved cases before interpreting matches. Exporting creates a local download. Reports contain relative filenames, album names, dates, hashes and destination asset IDs; they may be sensitive. They omit API keys, server URLs, absolute source roots and GPS fields. SQLite checkpoints retain a source root for resume; protect the data directory.

@@ -1,5 +1,26 @@
 # What was actually tested
 
+## 0.1.6 release rehearsal
+
+The [Linux and Windows matrix](https://github.com/agammann/photo-migration-checker/actions/runs/50856787354) and [disposable Immich integration](https://github.com/agammann/photo-migration-checker/actions/runs/50856787190) passed on `04c37490f0611aa85b505709d21393614aa7649f`. This rehearsal still reported package version 0.1.5 and used different builds from the public 0.1.5 release. For the final commit, results and artifact hashes, see `photo-migration-checker-0.1.6-verification.json` in the [0.1.6 release](https://github.com/agammann/photo-migration-checker/releases/tag/v0.1.6).
+
+Immich 4.0.0 ran original-byte integration only. The following measurements cover disposable Immich 3.3.3 on Linux with Python 3.12.16, Node 22.24.0, pnpm 11.25.0, Vite 8.4.0, Playwright 1.65.1 and Chromium 159.0.8154.6. Pytest recorded 287 cases including subtests, one skip and no failures or errors. CI verified archive integrity, licenses and the source, wheel and installed application bytes.
+
+Both modes gave the same counts on each synthetic fixture.
+
+| Fixture | Inventory files | Source matches | Destination assets | Findings | Need attention | Coverage |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Correct | 26 | 10/10 | 7 | 30 | 0 | Complete |
+| Problems | 43 | 15/20 | 13 | 70 | 30 | Incomplete |
+
+Browser checks covered desktop and mobile layouts, JSON and offline HTML exports, reload and fresh original downloads after cancellation and restart. The observer recorded 361 reads, zero checker writes, 66 completed original downloads and two deliberate interruptions. Both sources, 280 stored originals (50,374,563 bytes) and 13 audited tables were unchanged. The audit excluded authentication and queues. There was no atomic snapshot, native picker check, personal library or forensic export.
+
+An earlier, separate Linux Cloud check of the proposed 0.1.6 metadata on `3cce99d` passed 258 tests and 28 subtests with one Windows-only skip. Fresh wheel and source installs passed. Upgrading the public 0.1.5 wheel preserved two synthetic saved reports.
+
+## Historical evidence
+
+The earlier forensic-training Takeout runs below left one edited photo’s capture date unresolved because the export lacked reliable evidence for it.
+
 Development evidence recorded on October 18, 2026 (America/Los_Angeles). Release candidate 0.1.5rc1 checks real disposable Immich 3.3.3, controlled migration problems, and a published Google Photos Takeout from Magnet's 2020 forensic-training scenario imported through independent immich-go 0.32.0. A personal collection and other export variants remain outside this evidence. Versioned receipts distinguish the latest pairing/type validation from historical runs below.
 
 ## Version 0.1.5

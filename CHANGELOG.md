@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6 - Immich 4.0.0 and offline reports
+
+- Allow Immich 4.0.0 for original-byte verification only. Reject other 4.x versions and require exactly 3.3.3 for stored-checksum scans.
+- Filter newly exported offline HTML reports to show only findings needing attention.
+- Exclude unreadable source files without a SHA-256 hash from duplicate counts in new scans.
+- Stop the local server with Ctrl+C without printing a `KeyboardInterrupt` traceback.
+
 ## 0.1.5 - Local migration verification
 
 - Open a saved library scan with a fresh connection. Resume against the original Immich server and change the active connection from a stopped scan if needed.
