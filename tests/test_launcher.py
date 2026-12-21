@@ -11,6 +11,9 @@ import time
 from urllib.parse import urlsplit
 
 import httpx
+import pytest
+
+from pmc import __main__ as launcher
 
 
 def launch_environment():
@@ -42,6 +45,27 @@ def test_launcher_link_authorizes_real_loopback_requests(tmp_path):
     finally:
         process.terminate()
         process.communicate(timeout=10)
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt, RuntimeError])
+def test_launcher_only_handles_keyboard_interrupt(tmp_path, monkeypatch, error):
+    listeners = []
+
+    def run(self, *, sockets):
+        listeners.extend(sockets)
+        raise error()
+
+    monkeypatch.setattr(sys, "argv", ["pmc", "--port", "0", "--data-dir", str(tmp_path)])
+    monkeypatch.setattr(launcher.uvicorn.Server, "run", run)
+    if error is KeyboardInterrupt:
+        try:
+            launcher.main()
+        except KeyboardInterrupt:
+            pytest.fail("Ctrl+C escaped the launcher")
+    else:
+        with pytest.raises(RuntimeError):
+            launcher.main()
+    assert len(listeners) == 1 and listeners[0].fileno() == -1
 
 
 def test_occupied_port_exits_without_releasing_any_session_link(tmp_path):

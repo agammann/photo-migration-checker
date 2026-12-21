@@ -32,7 +32,12 @@ def main():
         print(f"Photo Migration Checker: http://127.0.0.1:{port}/#session={app.state.token}", flush=True)
         print("Keep this private link in this account. Press Ctrl+C to stop; restarting creates a new link.", flush=True)
         config = uvicorn.Config(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
-        uvicorn.Server(config).run(sockets=[listener])
+        server = uvicorn.Server(config)
+        try:
+            server.run(sockets=[listener])
+        except KeyboardInterrupt:
+            # Uvicorn can re-raise Ctrl+C after completing shutdown.
+            return
 
 
 if __name__ == "__main__":

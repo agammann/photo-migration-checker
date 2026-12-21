@@ -48,7 +48,7 @@ python3 -m venv .venv
 .venv/bin/python -m pmc --data-dir ./private-checkpoints
 ```
 
-Open the **private link printed by that terminal**, including its `#session=...` ending. The app reserves its loopback port before printing the link. Leave the terminal open; Ctrl+C stops the app. The explicit data directory above keeps scan history and checkpoints together. Keep it outside the selected Takeout folder. Without `--data-dir` or `PMC_DATA_DIR`, the default is `.pmc` relative to the directory where the app starts. To select another port:
+Open the **private link printed by that terminal**, including its `#session=...` ending. The app reserves its loopback port before printing the link. Leave the terminal open. Press Ctrl+C to stop the app. The 0.1.5 wheel and source bundle may print a `KeyboardInterrupt` traceback on shutdown. The current checkout handles Ctrl+C quietly. The explicit data directory above keeps scan history and checkpoints together. Keep it outside the selected Takeout folder. Without `--data-dir` or `PMC_DATA_DIR`, the default is `.pmc` relative to the directory where the app starts. To select another port:
 
 ```sh
 python -m pmc --port 8766 --data-dir ./private-checkpoints
