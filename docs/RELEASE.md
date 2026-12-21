@@ -8,7 +8,9 @@ The app requires a private launch capability for every local API request, includ
 
 ## Verification scope
 
-Original mode downloads every accessible active destination original, including unrelated assets. It hashes the current response bytes and discards the buffers. Checksum mode avoids those downloads and uses only compatible stored evidence under the source-reviewed Immich 3.3.3 contract. Checksum proof is disabled outside exactly 3.3.3; other major versions are refused. Review the transfer scope before starting original mode.
+Original mode downloads every accessible active destination original, including unrelated assets. It hashes the current response bytes and discards the buffers. Checksum mode avoids those downloads and uses only compatible stored evidence under the source-reviewed Immich 3.3.3 contract. Both 0.1.5 and `main` require exactly 3.3.3 for checksum proof. Review the transfer scope before starting original mode.
+
+The **0.1.5 wheel and source bundle** reject Immich versions outside 3.x. They offer the **Needs attention** filter only in the app and can count unreadable files as duplicates. [Build the current `main` checkout](../README.md#build-and-test-from-a-checkout) for Immich 4.0.0 (original bytes only), the attention filter in offline HTML reports and duplicate counts that exclude unreadable source files.
 
 The established real-export baseline uses the Google Photos portion of Magnet's published 2020 forensic-training Takeout, imported with immich-go 0.32.0 into a disposable Immich 3.3.3 instance. Both modes produce 195 findings, including 62 content matches, 62 media-type agreements, eight motion-photo relationships, 53 capture-date agreements, eight nominal container-date agreements and one neutral auxiliary record. All seven source albums match. One edited-photo date remains an attention finding because the export supplies no reliable capture instant. A matching container timestamp never establishes shutter time or original camera timezone.
 
