@@ -24,8 +24,11 @@ def compare(manifest: dict, destination: dict, mode: str, verified: dict | None 
     issues = list(manifest.get("issues", [])) + list(destination.get("issues", []))
     checksum_compatible = destination.get("version") == CHECKSUM_VERSION
     untrusted = []
+    asset_map = {}
+    findings, matches = [], {}
     for asset in assets:
         ident = asset["id"]
+        asset_map[ident] = asset
         by_name[asset.get("originalFileName", "")].append(ident)
         if mode == "original":
             proof = verified.get(ident, {})
@@ -40,15 +43,12 @@ def compare(manifest: dict, destination: dict, mode: str, verified: dict | None 
                 by_hash[digest].append(ident)
             else:
                 untrusted.append(ident)
-    asset_map = {a["id"]: a for a in assets}
-    findings, matches = [], {}
-    for asset in assets:
         if asset.get("isOffline"):
             findings.append({"kind": "destination", "status": "inaccessible", "evidence": "Inaccessible",
-                             "path": "Destination asset", "asset_ids": [asset["id"]],
+                             "path": "Destination asset", "asset_ids": [ident],
                              "message": "Immich reports this original as offline. A stored checksum cannot establish availability."})
     inaccessible = bool(destination.get("issues")) or bool(untrusted)
-    occurrences = Counter(i.get("sha256") for i in manifest["items"])
+    occurrences = Counter(i["sha256"] for i in manifest["items"] if i.get("sha256"))
     for item in manifest["items"]:
         path = item["path"]
         digest = item.get("sha256" if mode == "original" else "sha1")

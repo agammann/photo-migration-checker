@@ -5,6 +5,7 @@ on:
       - 'pmc/**'
       - 'scripts/immich_integration.py'
       - 'requirements.lock'
+      - 'requirements.txt'
       - '.github/workflows/immich-integration.yml'
   workflow_dispatch:
 permissions:
