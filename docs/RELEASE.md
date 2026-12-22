@@ -1,6 +1,6 @@
 # Release guide
 
-Photo Migration Checker **0.1.6** verifies an extracted Google Photos Takeout against the Immich assets and albums visible to a supplied read key. This read-only application is distributed under the MIT license. Keep the original export and independent backups.
+Photo Migration Checker **0.1.7** verifies an extracted Google Photos Takeout against the Immich assets and albums visible to a supplied read key. This read-only application is distributed under the MIT license. Keep the original export and independent backups.
 
 The runtime packages contain the built interface, [MIT notices for bundled React, React DOM and scheduler](../pmc/web/THIRD-PARTY-NOTICES.txt), and locally bundled Inter fonts with their [SIL Open Font License](../pmc/web/INTER-LICENSE.txt). Normal use requires Python 3.11 or newer. Docker is used by the separate real-server test harness. See the [test evidence](TESTING.md) for tested operating systems and interpreters. macOS remains unvalidated.
 
@@ -8,9 +8,9 @@ The app requires a private launch capability for every local API request, includ
 
 ## Verification scope
 
-Original mode downloads every accessible active destination original, including unrelated assets. It hashes the current response bytes and discards the buffers. Checksum mode avoids those downloads and uses only compatible stored evidence under the source-reviewed Immich 3.3.3 contract. Version 0.1.6 accepts Immich 3.x and exactly 4.0.0. Only 3.3.3 allows checksum mode. All other accepted versions require **Verify original bytes**. Review the transfer scope before starting original mode.
+Original mode downloads every accessible active destination original, including unrelated assets. It hashes the current response bytes and discards the buffers. Checksum mode avoids those downloads and uses only compatible stored evidence under the source-reviewed Immich 3.3.3 contract. Version 0.1.7 accepts Immich 3.x and exactly 4.0.0. Only 3.3.3 allows checksum mode. All other accepted versions require **Verify original bytes**. Review the transfer scope before starting original mode.
 
-The **0.1.5 wheel and source bundle** reject Immich versions outside 3.x. They offer the **Needs attention** filter only in the app and can count unreadable files as duplicates. After you [upgrade to 0.1.6](#upgrade-and-rollback), export HTML again to filter findings offline. Run a new scan to exclude unreadable files from duplicate counts in an existing library.
+The **0.1.5 wheel and source bundle** reject Immich versions outside 3.x. They offer the **Needs attention** filter only in the app and can count unreadable files as duplicates. After you [upgrade to 0.1.7](#upgrade-and-rollback), export HTML again to filter findings offline. Run a new scan to exclude unreadable files from duplicate counts in an existing library.
 
 The established real-export baseline uses the Google Photos portion of Magnet's published 2020 forensic-training Takeout, imported with immich-go 0.32.0 into a disposable Immich 3.3.3 instance. Both modes produce 195 findings, including 62 content matches, 62 media-type agreements, eight motion-photo relationships, 53 capture-date agreements, eight nominal container-date agreements and one neutral auxiliary record. All seven source albums match. One edited-photo date remains an attention finding because the export supplies no reliable capture instant. A matching container timestamp never establishes shutter time or original camera timezone.
 
@@ -20,12 +20,12 @@ Recent supplemental-metadata variants, other languages, personal libraries, othe
 
 ## Verify the download
 
-Choose `photo_migration_checker-0.1.6-py3-none-any.whl` or `photo-migration-checker-0.1.6-source.zip` from the [0.1.6 release](https://github.com/agammann/photo-migration-checker/releases/tag/v0.1.6). Use the SHA-256 value delivered with the specific release artifact. Check the wheel and source bundle separately. A matching hash detects a difference from that published artifact; an unsigned checksum alone does not establish publisher identity.
+Choose `photo_migration_checker-0.1.7-py3-none-any.whl` or `photo-migration-checker-0.1.7-source.zip` from the [0.1.7 release](https://github.com/agammann/photo-migration-checker/releases/tag/v0.1.7). Use the SHA-256 value delivered with the specific release artifact. Check the wheel and source bundle separately. A matching hash detects a difference from that published artifact; an unsigned checksum alone does not establish publisher identity.
 
 Windows PowerShell, replacing the filename with the artifact being checked:
 
 ```powershell
-Get-FileHash -LiteralPath .\photo_migration_checker-0.1.6-py3-none-any.whl -Algorithm SHA256
+Get-FileHash -LiteralPath .\photo_migration_checker-0.1.7-py3-none-any.whl -Algorithm SHA256
 ```
 
 On macOS use `shasum -a 256 <artifact>`; on Linux use `sha256sum <artifact>`. Compare the complete digest before installation. Do not install from the private test workspace or copy its credentials, media or checkpoint directories into a release.
@@ -38,7 +38,7 @@ On Windows, run these commands in PowerShell.
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\photo_migration_checker-0.1.6-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install .\photo_migration_checker-0.1.7-py3-none-any.whl
 .\.venv\Scripts\python.exe -m pmc --data-dir .\private-checkpoints
 ```
 
@@ -48,11 +48,11 @@ The equivalent macOS / Linux commands are below. Consult the platform-validation
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./photo_migration_checker-0.1.6-py3-none-any.whl
+.venv/bin/python -m pip install ./photo_migration_checker-0.1.7-py3-none-any.whl
 .venv/bin/python -m pmc --data-dir ./private-checkpoints
 ```
 
-Open the **private link printed by the terminal**, including its `#session=...` ending. Leave the terminal open while using the app. Press Ctrl+C to stop the app. The 0.1.5 wheel and source bundle may print a `KeyboardInterrupt` traceback on shutdown. Version 0.1.6 handles Ctrl+C quietly. The app installs no startup service or scheduled task. To use another port, add `--port 8766` to the launch command. Each process has a new session capability, so open its new link after restarting. Keep the link private. The browser removes the fragment before API requests and keeps the capability in this tab's session storage for reloads; if storage is blocked, reopen the link after reloading. A plain loopback URL cannot authorize API access. The capability does not authenticate an operating-system identity or protect against a process that can read the user's terminal, memory or browser storage.
+Open the **private link printed by the terminal**, including its `#session=...` ending. Leave the terminal open while using the app. Press Ctrl+C to stop the app. The 0.1.5 wheel and source bundle may print a `KeyboardInterrupt` traceback on shutdown. Version 0.1.7 handles Ctrl+C quietly. The app installs no startup service or scheduled task. To use another port, add `--port 8766` to the launch command. Each process has a new session capability, so open its new link after restarting. Keep the link private. The browser removes the fragment before API requests and keeps the capability in this tab's session storage for reloads; if storage is blocked, reopen the link after reloading. A plain loopback URL cannot authorize API access. The capability does not authenticate an operating-system identity or protect against a process that can read the user's terminal, memory or browser storage.
 
 For the source release, extract the bundle, open a terminal in its `photo-migration-checker` directory, and replace the wheel-install command with the following:
 
@@ -81,8 +81,8 @@ Downloads made through the report-export buttons are separate files at the brows
 For an existing installation using the example directory names:
 
 ```powershell
-Copy-Item -LiteralPath .\private-checkpoints -Destination .\private-checkpoints-backup-before-0.1.6 -Recurse
-.\.venv\Scripts\python.exe -m pip install --upgrade .\photo_migration_checker-0.1.6-py3-none-any.whl
+Copy-Item -LiteralPath .\private-checkpoints -Destination .\private-checkpoints-backup-before-0.1.7 -Recurse
+.\.venv\Scripts\python.exe -m pip install --upgrade .\photo_migration_checker-0.1.7-py3-none-any.whl
 .\.venv\Scripts\python.exe -m pmc --data-dir .\private-checkpoints
 ```
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 - Takeout folder selection
+
+- Return the usual folder error (HTTP 400) when the app cannot resolve `~` in a Takeout path.
+
 ## 0.1.6 - Immich 4.0.0 and offline reports
 
 - Allow Immich 4.0.0 for original-byte verification only. Reject other 4.x versions and require exactly 3.3.3 for stored-checksum scans.

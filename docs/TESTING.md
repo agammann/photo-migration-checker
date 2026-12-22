@@ -1,5 +1,11 @@
 # What was actually tested
 
+## 0.1.7 release checks
+
+The [package matrix](https://github.com/agammann/photo-migration-checker/actions/runs/50905568328) and [disposable Immich checks](https://github.com/agammann/photo-migration-checker/actions/runs/50905568410) passed on `b515b51` before the version update. With an unavailable home folder, the Takeout source fixture returned HTTP 500 on 0.1.6 and HTTP 400 on the 0.1.7 candidate.
+
+For the final build, use the [verification receipt](https://github.com/agammann/photo-migration-checker/releases/download/v0.1.7/photo-migration-checker-0.1.7-verification.json) to check the commit, tested versions, test counts, limitations and package hashes. The earlier results below apply to their recorded versions.
+
 ## 0.1.6 release rehearsal
 
 The [Linux and Windows matrix](https://github.com/agammann/photo-migration-checker/actions/runs/50856787354) and [disposable Immich integration](https://github.com/agammann/photo-migration-checker/actions/runs/50856787190) passed on `04c37490f0611aa85b505709d21393614aa7649f`. This rehearsal still reported package version 0.1.5 and used different builds from the public 0.1.5 release. For the final commit, results and artifact hashes, see `photo-migration-checker-0.1.6-verification.json` in the [0.1.6 release](https://github.com/agammann/photo-migration-checker/releases/tag/v0.1.6).
