@@ -120,6 +120,7 @@ footer {padding:14px 0; border-top:1px solid var(--line); margin-top:16px; flex-
   <div class="work">
     <section aria-label="Filter and select a source file">
       <div class="filters">
+        <label for="scenario">Recorded scenario</label><select id="scenario"><option value="all">All sample findings</option><option value="match">Matching photos</option><option value="missing">Missing photos</option><option value="altered">Altered original</option><option value="duplicate">Duplicate source bytes</option></select>
         <input id="query" type="search" aria-label="Filter by file path" placeholder="Filter by path">
         <select id="filter" aria-label="Finding category">
           <option value="all">All findings</option>
@@ -159,7 +160,7 @@ footer {padding:14px 0; border-top:1px solid var(--line); margin-top:16px; flex-
 'use strict';
 // Recorded with pmc.sample.create_sample(base, "problems") and pmc.compare.compare
 // Path, source size, SHA-256, SHA-1, original result, checksum result
-const files = [
+const recorded = [
   ["Family/broken.png", 73, "96c6bdb34094721d389c586783720d4785ec7e921c5bde9eb081465b67226eea", "c1f1c50479dcfe24bdb7a1c3ef57a105de06bd4c", "original", "checksum"],
   ["Family/collision.png", 73, "d21f572295dfffedb273d941589b301b5b6ca1fdc665b5a7b650fe2043947fc2", "98e7cbcd006e2f0b66682fa84bf9a91f8af9bbb8", "original", "checksum"],
   ["Family/portrait-edited.png", 73, "c56738addcde0a7eebfa5f8698cab747edb236134d70b72c3b96cca98f881b5a", "f2d33ac33fd76d046b6813a3c6d3c3972e6f1fc3", "missing", "missing"],
@@ -178,6 +179,7 @@ const files = [
   ["Weekend/dated.png", 73, "5be33f2362eee37f7e1298d15d8fe26b09ff770000814fece07c6d222f255542", "3e5f0df8d1e96631f8cd16d2ca8cb5c8257d4b32", "original", "checksum"],
   ["Weekend/sunrise.png", 73, "f9dc683c68b2bf0c9149b765af8481de80916ce9a11cf99c6a0a3234f37e2999", "1209212d1548dd202101350c2847905e7a0166bd", "original", "checksum"]
 ];
+let files = recorded;
 const changed = '7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685';
 const $ = id => document.getElementById(id);
 const labels = {original:'Verified', checksum:'Stored match', mismatched:'Mismatched',
@@ -192,6 +194,19 @@ function tone(status) {
 }
 let original, selected;
 const statusOf = file => file[original ? 4 : 5];
+function scenario() {
+  const key = $('scenario').value;
+  files = recorded.filter(file=> key === 'all' ||
+    (key === 'match' && file[4] === 'original') ||
+    (key === 'missing' && file[4] === 'missing') ||
+    (key === 'altered' && file[4] === 'mismatched') ||
+    (key === 'duplicate' && recorded.some(other=>other!==file && other[2]===file[2])));
+  $('filter').value = 'all';
+  $('query').value = '';
+  selected = files.find(file=>file[4]==='mismatched') || files[0];
+  mode(original);
+}
+
 
 // A line for each hex digit, in order. Keep the full hash selectable.
 function digest(title, hash, size, different = false) {
@@ -252,7 +267,8 @@ function inspect() {
     if (original) digest('Immich original',mismatch ? changed : source,(mismatch ? 68 : size) + ' bytes',mismatch);
     else digest('Immich stored checksum',source,'SHA-1');
   }
-  $('legend').textContent = 'Bar height shows each hex digit from 0 to f.';
+  $('legend').textContent = 'Bar height shows each hex digit from 0 to f.' +
+    (recorded.some(other=>other!==selected && other[2]===selected[2]) ? ' Another source path has the same SHA-256; this does not prove duplicate destination assets.' : '');
 }
 const pageSize = 8;
 function showRows(step = 0) {
@@ -319,11 +335,13 @@ function mode(isOriginal) {
   showRows();
 }
 function reset() {
+  $('scenario').value='all'; files=recorded;
   $('filter').value = 'all';
   $('query').value = '';
   selected = files.find(file => file[4] === 'mismatched');
   mode(true);
 }
+$('scenario').onchange = scenario;
 $('stored').onclick = () => mode(false);
 $('original').onclick = () => mode(true);
 $('query').oninput = () => showRows();
