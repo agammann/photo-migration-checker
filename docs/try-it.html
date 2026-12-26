@@ -11,7 +11,7 @@
 body {margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,sans-serif; font-variant-numeric:tabular-nums}
 header {border-bottom:1px solid var(--line)}
 header>div,main {max-width:1200px; margin:auto; padding:0 26px}
-header>div,.flex,.logo,nav,.filters,.mode,.file,footer {display:flex; align-items:center; gap:14px}
+header>div,.flex,.logo,nav,.mode,.file,footer {display:flex; align-items:center; gap:14px}
 header>div,.flex,.file,footer {justify-content:space-between}
 header>div {height:72px}
 .logo {font-size:21px; font-weight:700; letter-spacing:-.7px; gap:10px}
@@ -41,7 +41,7 @@ h1 {font-size:clamp(30px,3.6vw,43px); letter-spacing:-1.5px; line-height:1.2}
 .other {color:#ffc274}
 .work {display:grid; grid-template-columns:1.07fr 1fr; gap:28px; align-items:start}
 section {min-width:0}
-.filters {gap:10px; margin:0 0 12px}
+.filters {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; margin:0 0 12px}
 #rows {border-top:1px solid var(--line); padding:1px 0}
 .file {text-align:left; width:100%; padding:12px; font-size:16px; font-weight:500;
   border:0; border-bottom:1px solid var(--line); border-radius:0; gap:8px}
@@ -70,7 +70,6 @@ footer {padding:14px 0; border-top:1px solid var(--line); margin-top:16px; flex-
   .mode button {padding:8px 10px; font-size:14px}
   #detail {padding:18px}
   .top {flex-wrap:wrap}
-  select {max-width:54%}
 }
 @media(max-width:760px){
   header>div,main {padding:0 16px}
@@ -91,6 +90,9 @@ footer {padding:14px 0; border-top:1px solid var(--line); margin-top:16px; flex-
   .digest {padding:10px 0}
   #pairs {margin-top:12px}
   input,select {padding:8px}
+}
+@media(max-width:420px){
+  .filters {grid-template-columns:1fr}
 }
 </style>
 </head>
