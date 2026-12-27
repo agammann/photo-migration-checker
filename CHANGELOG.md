@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+- Compare sample migration scenarios and duplicate source evidence on narrow screens.
+
 ## 0.1.7 - Takeout folder selection
 
 - Return the usual folder error (HTTP 400) when the app cannot resolve `~` in a Takeout path.
